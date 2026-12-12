@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#183b35"><title>Mahaveer Manager Register</title>
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#172b27;--muted:#64736f;--green:#1d6254;--line:#dce5e1;--soft:#e8f1ed;--red:#a63e38}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#183b35;color:white;padding:18px 16px 15px;position:sticky;top:0;z-index:3}
+header h1{font-size:20px;margin:0 0 3px}header p{margin:0;color:#d3e5df;font-size:12px}
+main{max-width:760px;margin:auto;padding:14px 12px 90px}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;margin:10px 0;box-shadow:0 2px 8px #102b2410}
+h2{font-size:17px;margin:0 0 12px}.muted{color:var(--muted);font-size:12px}
+label{display:block;font-size:12px;color:var(--muted);margin:8px 0 5px}
+input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit}
+button{border:0;border-radius:10px;padding:11px 13px;background:var(--green);color:white;font-weight:650;font-size:14px;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--green);border:1px solid var(--line)}
+button.danger{background:#fff0ef;color:var(--red);border:1px solid #f0cfcc}
+button:disabled{opacity:.5}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1;min-width:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.stat{background:var(--soft);padding:12px;border-radius:11px}.stat small{display:block;color:var(--muted)}.stat b{font-size:19px}
+nav{display:flex;gap:4px;overflow:auto;margin:8px 0;border-bottom:1px solid var(--line)}
+nav button{flex:1;white-space:nowrap;background:transparent;color:var(--muted);border-radius:0;padding:12px 8px;border-bottom:3px solid transparent}
+nav button.active{color:var(--green);border-color:var(--green)}
+.item{border:1px solid var(--line);border-radius:11px;padding:12px;margin:8px 0;background:#fff}
+.itemtop{display:flex;justify-content:space-between;gap:8px;align-items:start}.tag{font-size:11px;padding:4px 8px;background:var(--soft);border-radius:20px;color:var(--green)}
+.hidden{display:none!important}.notice{background:#fff8e8;border:1px solid #f1dfb6;padding:11px;border-radius:10px;font-size:12px;color:#695321}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#183b35;color:white;padding:10px 16px;border-radius:30px;display:none;z-index:10}
+.small{font-size:12px}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+@media(min-width:600px){main{padding:20px}.grid.four{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body>
+<header><h1>📒 Mahaveer Manager Register</h1><p>Workers • Hajri • Advance • Salary • Monthly Report</p></header>
+<main>
+<section id="auth" class="card">
+ <h2 id="authTitle">Manager Registration</h2>
+ <p class="muted">Manager ka naam aur apna naya 4-digit secret code set karein. Purana chat code use na karein.</p>
+ <label>Manager Name</label><input id="managerName" placeholder="Jaise: Mahaveer">
+ <label>4-digit Secret Code</label><input id="managerPin" type="password" inputmode="numeric" maxlength="4" placeholder="Naya 4 digit code">
+ <button id="authBtn" style="width:100%;margin-top:13px">Register / Login</button>
+ <p id="authMsg" class="muted"></p>
+</section>
+<div id="app" class="hidden">
+ <div class="row" style="justify-content:space-between"><div><b id="welcome"></b><div class="muted" id="today"></div></div><button class="secondary" id="logout">Logout</button></div>
+ <div class="grid four" style="margin-top:12px">
+  <div class="stat"><small>Workers</small><b id="sWorkers">0</b></div>
+  <div class="stat"><small>Is mahine hajri</small><b id="sDays">0</b></div>
+  <div class="stat"><small>Advance</small><b id="sAdvance">₹0</b></div>
+  <div class="stat"><small>Baki salary</small><b id="sDue">₹0</b></div>
+ </div>
+ <nav><button class="active" data-page="workers">Workers</button><button data-page="add">+ Worker</button><button data-page="report">Report</button><button data-page="backup">Backup</button></nav>
+ <section id="page-workers">
+  <div class="row"><h2 style="margin:0">Worker List</h2><span class="muted" id="workerCount"></span></div>
+  <label>Search worker</label><input id="search" placeholder="Naam ya mobile number">
+  <div id="workersList"></div>
+ </section>
+ <section id="page-add" class="hidden card">
+  <h2>Naya Worker</h2>
+  <label>Worker ka naam *</label><input id="wName" placeholder="Worker name">
+  <label>Mobile number</label><input id="wPhone" inputmode="numeric" placeholder="Mobile">
+  <label>Salary type</label><select id="wType"><option value="daily">Daily</option><option value="monthly">Monthly fixed</option></select>
+  <label id="rateLabel">Roz ki tankhwa (₹)</label><input id="wRate" type="number" min="1" placeholder="600">
+  <label>Joining date</label><input id="wJoin" type="date">
+  <button id="addWorker" style="width:100%;margin-top:12px">Worker Save Karein</button>
+ </section>
+ <section id="page-report" class="hidden">
+  <div class="card"><h2>Monthly Report</h2><label>Month</label><input id="reportMonth" type="month"></div>
+  <div id="reportList"></div><button id="csvBtn" class="secondary" style="width:100%">CSV Report Download</button>
+ </section>
+ <section id="page-backup" class="hidden">
+  <div class="card"><h2>Data Backup & Restore</h2><p class="muted">Backup file phone mein download hogi. Naye mobile par isi file ko import karke record restore kar sakte hain.</p>
+  <button id="exportBackup" style="width:100%">Download Backup</button>
+  <label>Backup file restore karein</label><input type="file" id="importFile" accept=".json,application/json">
+  <button id="importBackup" class="secondary" style="width:100%;margin-top:8px">Restore Backup</button></div>
+  <div class="notice">Is version mein cloud sync abhi connected nahi hai. Online backup ke liye secure server/account setup alag se karna hoga. Kisi ko apna secret code na dein.</div>
+ </section>
+ <section id="profile" class="hidden">
+  <button class="secondary" id="back">← Worker list</button>
+  <div class="card"><div class="itemtop"><div><h2 id="pName" style="margin:0"></h2><div id="pPhone" class="muted"></div></div><span class="tag" id="pType"></span></div>
+  <div class="grid" style="margin-top:12px"><div class="stat"><small>Mahine ki salary</small><b id="pEarn">₹0</b></div><div class="stat"><small>Advance</small><b id="pAdv">₹0</b></div><div class="stat"><small>Salary paid</small><b id="pPaid">₹0</b></div><div class="stat"><small>Baki salary</small><b id="pDue">₹0</b></div></div></div>
+  <div class="card"><h2>Hajri Lagayein</h2><label>Date</label><input type="date" id="attDate"><label>Status</label><select id="attStatus"><option value="present">Present</option><option value="half">Half day</option><option value="absent">Absent</option></select><button id="saveAtt" style="width:100%;margin-top:10px">Hajri Save</button></div>
+  <div class="card"><h2>Advance / Payment Entry</h2><label>Entry type</label><select id="entryType"><option value="advance">Advance diya</option><option value="payment">Salary payment diya</option></select><label>Date</label><input type="date" id="entryDate"><label>Amount (₹)</label><input type="number" id="entryAmount" min="1" placeholder="Amount"><label>Note</label><input id="entryNote" placeholder="Cash / bank / note"><button id="saveEntry" style="width:100%;margin-top:10px">Entry Save</button></div>
+  <div class="card"><h2>History</h2><label>Month</label><input type="month" id="histMonth"><div id="history"></div></div>
+  <button id="editWorker" class="secondary" style="width:100%">Worker Details Edit</button>
+ </section>
+</div>
+</main><div id="toast"></div>
+<script>
+(()=> {
+const $=id=>document.getElementById(id),today=()=>new Date().toLocaleDateString('en-CA'),month=()=>today().slice(0,7),fmt=n=>'₹'+Math.round(n||0).toLocaleString('en-IN');
+const key='mahaveer_manager_register_v1';let db={managers:[],workers:[]},manager=null,selected=null;
+try{db=JSON.parse(localStorage.getItem(key))||db}catch(e){}
+function persist(){localStorage.setItem(key,JSON.stringify(db))}
+function msg(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2300)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function mine(){return db.workers.filter(w=>w.managerId===manager.id)}
+function earn(w,m){return w.type==='monthly'?+w.rate:(w.att||[]).filter(a=>a.date.startsWith(m)).reduce((s,a)=>s+(a.status==='present'?1:a.status==='half'?.5:0),0)*w.rate}
+function sum(w,m,t){return(w.ledger||[]).filter(x=>x.date.startsWith(m)&&(!t||x.type===t)).reduce((s,x)=>s+x.amount,0)}
+function balance(w,m){return earn(w,m)-sum(w,m,'advance')-sum(w,m,'payment')}
+function setPage(p){['workers','add','report','backup'].forEach(x=>$('page-'+x).classList.toggle('hidden',x!==p));$('profile').classList.add('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));if(p==='report')report()}
+function stats(){let ws=mine(),m=month();$('sWorkers').textContent=ws.length;$('sDays').textContent=ws.reduce((s,w)=>s+(w.att||[]).filter(a=>a.date.startsWith(m)&&a.status!=='absent').reduce((n,a)=>n+(a.status==='half'?.5:1),0),0);$('sAdvance').textContent=fmt(ws.reduce((s,w)=>s+sum(w,m,'advance'),0));$('sDue').textContent=fmt(ws.reduce((s,w)=>s+Math.max(0,balance(w,m)),0));$('workerCount').textContent=ws.length+' workers'}
+function list(){let q=$('search').value.toLowerCase(),ws=mine().filter(w=>(w.name+' '+w.phone).toLowerCase().includes(q));$('workersList').innerHTML=ws.map(w=>`<div class="item" data-id="${w.id}"><div class="itemtop"><div><b>${esc(w.name)}</b><div class="muted">${esc(w.phone||'Number nahi diya')}</div></div><span class="tag">${w.type==='daily'?'Daily':'Monthly'}</span></div><div class="row" style="margin-top:9px"><span class="small">Baki: <b>${fmt(Math.max(0,balance(w,month())))}</b></span><button class="secondary open" style="flex:0 0 auto">Profile →</button></div></div>`).join('')||'<div class="card muted">Abhi worker nahi hai. + Worker par click karein.</div>';stats()}
+function profile(){let w=mine().find(x=>x.id===selected);if(!w)return;let m=month();$('pName').textContent=w.name;$('pPhone').textContent=w.phone||'Mobile number nahi diya';$('pType').textContent=w.type==='daily'?'Daily ₹'+w.rate:'Monthly ₹'+w.rate;$('pEarn').textContent=fmt(earn(w,m));$('pAdv').textContent=fmt(sum(w,m,'advance'));$('pPaid').textContent=fmt(sum(w,m,'payment'));$('pDue').textContent=fmt(balance(w,m));history()}
+function openProfile(id){selected=id;['workers','add','report','backup'].forEach(x=>$('page-'+x).classList.add('hidden'));document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));$('profile').classList.remove('hidden');$('attDate').value=today();$('entryDate').value=today();$('histMonth').value=month();profile()}
+function history(){let w=mine().find(x=>x.id===selected),m=$('histMonth').value||month(),items=[];(w.att||[]).filter(a=>a.date.startsWith(m)).forEach(a=>items.push({date:a.date,label:'Hajri: '+({present:'Present',half:'Half day',absent:'Absent'}[a.status]),amount:''}));(w.ledger||[]).filter(x=>x.date.startsWith(m)).forEach(x=>items.push({date:x.date,label:x.type==='advance'?'Advance':'Salary payment',amount:fmt(x.amount),note:x.note}));items.sort((a,b)=>b.date.localeCompare(a.date));$('history').innerHTML=items.map(x=>`<div class="item row"><div><b>${esc(x.label)}</b><div class="muted">${esc(x.date)} ${esc(x.note||'')}</div></div><b>${x.amount}</b></div>`).join('')||'<p class="muted">Is month ki entry nahi.</p>'}
+function report(){let m=$('reportMonth').value||month();$('reportMonth').value=m;$('reportList').innerHTML=mine().map(w=>`<div class="item"><b>${esc(w.name)}</b><div class="grid" style="margin-top:8px"><div class="small">Salary: <b>${fmt(earn(w,m))}</b></div><div class="small">Advance: <b>${fmt(sum(w,m,'advance'))}</b></div><div class="small">Paid: <b>${fmt(sum(w,m,'payment'))}</b></div><div class="small">Baki: <b>${fmt(balance(w,m))}</b></div></div></div>`).join('')||'<div class="card muted">No workers yet.</div>'}
+function showApp(){manager=db.managers.find(m=>m.id===manager.id);$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('welcome').textContent='Manager: '+manager.name;$('today').textContent=new Date().toLocaleDateString('hi-IN',{dateStyle:'full'});$('reportMonth').value=month();setPage('workers');list()}
+$('authBtn').onclick=()=>{let name=$('managerName').value.trim(),pin=$('managerPin').value;if(!name||!/^\d{4}$/.test(pin)){msg('Naam aur 4 digit code sahi bharein.');return}let found=db.managers.find(m=>m.name.toLowerCase()===name.toLowerCase());if(found){if(found.pin!==pin){$('authMsg').textContent='Code match nahi hua.';return}manager=found}else{manager={id:'m'+Date.now(),name,pin};db.managers.push(manager);persist()}$('managerPin').value='';showApp()};
+$('logout').onclick=()=>{manager=null;$('app').classList.add('hidden');$('auth').classList.remove('hidden');$('managerName').value='';$('authMsg').textContent='Logout ho gaya.'};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>setPage(b.dataset.page));
+$('wType').onchange=()=>$('rateLabel').textContent=$('wType').value==='daily'?'Roz ki tankhwa (₹)':'Mahine ki tankhwa (₹)';
+$('addWorker').onclick=()=>{let name=$('wName').value.trim(),rate=+$('wRate').value;if(!name||rate<=0){msg('Naam aur salary bharein.');return}db.workers.push({id:'w'+Date.now()+Math.random(),managerId:manager.id,name,phone:$('wPhone').value.trim(),type:$('wType').value,rate,join:$('wJoin').value||today(),att:[],ledger:[]});persist();['wName','wPhone','wRate','wJoin'].forEach(x=>$(x).value='');setPage('workers');list();msg('Worker save ho gaya')};
+$('workersList').onclick=e=>{let b=e.target.closest('.item');if(b)openProfile(b.dataset.id)};
+$('search').oninput=list;
+$('back').onclick=()=>{selected=null;setPage('workers');list()};
+$('saveAtt').onclick=()=>{let w=mine().find(x=>x.id===selected),date=$('attDate').value;if(!date)return msg('Date select karein');let a={date,status:$('attStatus').value},i=w.att.findIndex(x=>x.date===date);if(i<0)w.att.push(a);else w.att[i]=a;persist();profile();list();msg('Hajri save ho gayi')};
+$('saveEntry').onclick=()=>{let w=mine().find(x=>x.id===selected),date=$('entryDate').value,amount=+$('entryAmount').value;if(!date||amount<=0)return msg('Date aur amount bharein');w.ledger.push({date,type:$('entryType').value,amount,note:$('entryNote').value.trim()});persist();$('entryAmount').value='';$('entryNote').value='';profile();list();msg('Entry save ho gayi')};
+$('histMonth').onchange=history;$('reportMonth').onchange=report;
+$('editWorker').onclick=()=>{let w=mine().find(x=>x.id===selected),n=prompt('Worker name',w.name);if(n===null)return;let r=prompt('Daily / monthly salary amount',w.rate);if(r===null)return;if(!n.trim()||+r<=0)return msg('Details sahi bharein');w.name=n.trim();w.rate=+r;persist();profile();list()};
+$('csvBtn').onclick=()=>{let m=$('reportMonth').value||month(),rows=[['Name','Mobile','Month','Salary','Advance','Paid','Balance']];mine().forEach(w=>rows.push([w.name,w.phone,m,earn(w,m),sum(w,m,'advance'),sum(w,m,'payment'),balance(w,m)]));let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n'),a=document.createElement('a'),u=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.href=u;a.download='Mahaveer_Report_'+m+'.csv';a.click();URL.revokeObjectURL(u)};
+$('exportBackup').onclick=()=>{let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.href=u;a.download='Mahaveer_Register_Backup.json';a.click();URL.revokeObjectURL(u);msg('Backup download ho gaya')};
+$('importBackup').onclick=()=>{let f=$('importFile').files[0];if(!f)return msg('Backup file select karein');let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.managers)||!Array.isArray(d.workers))throw 0;if(!confirm('Current data replace karke backup restore karein?'))return;db=d;persist();manager=null;$('app').classList.add('hidden');$('auth').classList.remove('hidden');msg('Backup restore ho gaya. Dobara login karein.')}catch(e){msg('Backup file valid nahi hai')}};r.readAsText(f)};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+})();
+</script></body></html>
